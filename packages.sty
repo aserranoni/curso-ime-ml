@@ -1,0 +1,54 @@
+\ProvidesPackage{packages}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[portuguese]{babel}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage[shortlabels]{enumitem}
+\usepackage[a4paper,top=1.5cm,bottom=1.5cm,left=1.5cm,right=1.5cm]{geometry}
+%
+% ---------------------- Theorem Environments --------------- %
+
+\theoremstyle{definition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Proposition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem*{remark}{Remark}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{cexample}[theorem]{Counterexample}
+\newtheorem{ex}{Exercício}
+\newenvironment{sol}{\begin{proof}[Solução]}{\end{proof}}
+
+% ----------------------------- Sets ------------------------------ %
+\newcommand{\reals}{\mathbb{R}}
+\newcommand{\naturals}{\mathbb{N}}
+\newcommand{\prob}{\mathbb{P}}
+\newcommand{\expect}{\mathbb{E}}
+\newcommand{\hypset}{\mathcal{H}}
+% ------------------- Sequences-----------------------------------%
+
+\newcommand{\seq}[1]{\{#1^k\}_{k\in \naturals}}
+
+% -------------------- Relations/Functions ----------------------------%
+\newcommand{\pface}{\triangleleft}
+\newcommand{\faceq}{\trianglelefteq}
+\newcommand{\minface}[2]{\mathcal{F}(#1,#2)}
+\newcommand{\iprod}[2]{\langle #1,#2\rangle}
+\newcommand{\card}[1]{\vert #1 \vert}
+%-------------- "Operators" -------------------------------------------%
+
+\DeclareMathOperator{\Ker}{Ker}
+\DeclareMathOperator{\lin}{lin}
+\DeclareMathOperator{\img}{Im}
+\DeclareMathOperator{\trace}{tr}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\aff}{aff}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\cone}{cone}
+\DeclareMathOperator{\interior}{int}
+\DeclareMathOperator{\ri}{ri}
+\DeclareMathOperator{\rad}{Rad}
