@@ -1,0 +1,92 @@
+\documentclass[12pt, a4paper]{article}
+
+\usepackage{packages}
+
+\title{Lista 2 - Fundamentos de Aprendizado Sequencial}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{ex}[Dimensão VC de funções simétricas]
+\leavevmode
+{[MRT Ex. 3.26.a]}. Defina \( \mathcal{X} = \{0, 1\}^n \). Uma função \( h: \mathcal{X} \to \{0, 1\} \) é dita simétrica se \( h(x) \) depende apenas do número de 1's em \( x \), isto é, para cada \( h \in \mathcal{H} \) existe \( \phi: \mathbb{N} \to \{0, 1\} \) tal que
+\[ h(x) = \phi\left(\sum_{i=1}^n x_i\right), \quad \text{para todo } x \in \mathcal{X}. \]
+Mostre que a dimensão VC da classe \( \mathcal{H} \subseteq \{0, 1\}^{\mathcal{X}} \) de todas as funções simétricas é \( n + 1 \).
+\end{ex}
+
+\begin{sol}
+Para determinar a dimensão VC de \( \mathcal{H} \), precisamos mostrar primeiro que existe um conjunto de tamanho \( n+1 \) que é pulverizado (shattered) por \( \mathcal{H} \) e, em seguida, que nenhum conjunto de tamanho \( n+2 \) pode ser pulverizado.
+
+\paragraph{Parte 1: Existe um conjunto de tamanho \( n+1 \) que é pulverizado.}
+Considere o conjunto \( S = \{x^{(0)}, x^{(1)}, \dots, x^{(n)}\} \subseteq \mathcal{X} \), no qual cada vetor \( x^{(k)} \) possui exatamente \( k \) elementos iguais a 1 (e os demais \( n-k \) componentes iguais a 0). Dessa forma, temos que \( \sum_{i=1}^n x^{(k)}_i = k \) para cada \( k \in \{0, 1, \dots, n\} \).
+
+Para qualquer rotulação arbitrária \( y \in \{0, 1\}^{n+1} \) dos pontos em \( S \), podemos definir uma função \( \phi: \mathbb{N} \to \{0, 1\} \) tal que \( \phi(k) = y_k \) para \( k \in \{0, \dots, n\} \) (para \( k > n \), o valor não importa).
+A hipótese correspondente \( h \in \mathcal{H} \), dada por \( h(x) = \phi\left(\sum_{i=1}^n x_i\right) \), irá classificar cada ponto de \( S \) da seguinte forma:
+\[ h(x^{(k)}) = \phi\left(\sum_{i=1}^n x^{(k)}_i\right) = \phi(k) = y_k. \]
+Assim, essa hipótese rotula todos os pontos de \( S \) perfeitamente de acordo com \( y \). Como \( y \) é arbitrário, concluímos que \( \mathcal{H} \) consegue pulverizar \( S \). Visto que \( |S| = n+1 \), isso nos confere o limite inferior:
+\[ \mathrm{VCdim}(\mathcal{H}) \ge n+1. \]
+
+\paragraph{Parte 2: Nenhum conjunto de tamanho \( n+2 \) pode ser pulverizado.}
+A transformação \( x \mapsto \sum_{i=1}^n x_i \) leva qualquer \( x \in \{0, 1\}^n \) a um elemento do conjunto \( \{0, 1, 2, \dots, n\} \), qual possui exatamente \( n+1 \) possíveis valores representáveis pela contagem.
+
+Se tomarmos qualquer conjunto de pontos \( S' \) de tamanho \( n+2 \), pelo Princípio da Casa dos Pombos, obrigatoriamente há pelo menos dois vetores diferentes \( a, b \in S' \) cujo número de 1's seja exatamente igual, ou seja, onde aconteça a coincidência de somas:
+\[ \sum_{i=1}^n a_i = \sum_{i=1}^n b_i. \]
+
+Pela definição das funções simétricas, para toda hipótese \( h \in \mathcal{H} \), se a soma das entradas for a mesma, o resultado retornado por \( \phi \) também deve ser o mesmo:
+\[ h(a) = \phi\left(\sum_{i=1}^n a_i\right) = \phi\left(\sum_{i=1}^n b_i\right) = h(b). \]
+Isso significa que para esse conjunto particular de pontos, não existe nenhuma hipótese em \( \mathcal{H} \) capaz de produzir rótulos diferentes a \( a \) e \( b \). Portanto, não conseguiremos concretizar as combinações de classe onde, por exemplo, o ponto \( a \) receba o rótulo 0 e o \( b \) receba 1. Logo, nenhum conjunto com cardinalidade \( n+2 \) é fragmentável. Como nenhum dos infinitos conjuntos deste tamanho pode ser pulverizado:
+\[ \mathrm{VCdim}(\mathcal{H}) \le n+1. \]
+
+Juntando as duas conclusões da prova, obtemos com exatidão que \( \mathrm{VCdim}(\mathcal{H}) = n+1 \).
+\end{sol}
+
+\begin{ex}[Piores casos de CONSISTENTE e HALVING]
+\leavevmode
+No caso de classificação binária online, mostre uma classe de hipóteses \( \mathcal{H} \) e uma sequência de escolhas para o adversário tais que CONSISTENTE comete \( |\mathcal{H}| - 1 \) erros. Mostre também uma classe de hipóteses \( \mathcal{H} \) e uma sequência de exemplos para o adversário tais que HALVING comete \( \log |\mathcal{H}| \) erros.
+\end{ex}
+
+\begin{sol}
+Vamos demonstrar as duas propriedades adversariais separadamente a depender do algoritmo. Seja sempre o tamanho da classe alvo referendada por \( N = |\mathcal{H}| \).
+
+\paragraph{1. O Pior Caso para o algoritmo \textsc{Consistente}}
+Considere um cenário em que a classe de hipóteses é finita com \( N \ge 2 \) funções enumeradas como \( \mathcal{H} = \{h_1, h_2, \dots, h_N\} \).
+
+Dado também como ferramenta do ambiente do adversário, um domínio de domínio discreto \( \mathcal{X} \) com elementos \( x_1, x_2, \dots, x_{N-1} \) concebendo os mapas que essas hipóteses avaliam sob os mesmos:
+\begin{itemize}
+    \item Para cada \( i \in \{1, \dots, N-1\} \), a hipótese \( h_i \) devolve o valor 1 em \( x_i \), e 0 em todos os outros vetores desta seleção. Trata-se de uma matriz de traço característico em diagonal.
+    \item A hipótese remascente \( h_N \) resulta no rótulo vazio de todos, contendo 0 como imagem para o contínuo em \( \mathcal{X} \).
+\end{itemize}
+
+O adversário vai apresentar para avaliação, de maneira preexistente online, de passo por passo \( t=1, 2, \dots, N-1 \), o ponto literal \( x_t \). E após qualquer previsão que o \textsc{Consistente} ofereça, o adversário vai revelar impiedosamente o rótulo da natureza de \( y_t = 0 \).
+
+No passo \( t = 1 \), o espaço de possíveis respostas (o version space) do algoritmo é total com tamanho máximo: \( \mathcal{V}_1 = \mathcal{H} \). O algoritmo vai necessitar arbitrar usando \textsc{Consistente} seu primeiro elemento (o que pode prever acertos sobre a generalização). No pior caso, o modelo tomará ao acaso a hipótese \( h_1 \). O próprio resultará na previsão de que \( \hat{y}_1 = h_1(x_1) = 1 \). O adversário então solta \( y_1 = 0 \), o que computa o 1º erro. Assim, da lista eliminamos \( h_1 \).
+
+Por inferência para genérico \( t \): \(\mathcal{V}_t = \{h_t, h_{t+1}, \dots, h_N\} \). O algoritmo tenta ser compatível propondo a pior escolha remanescente, avaliando internamente no modelo sob \( h_t \), e como em consequência a rotulagem sugerindo valor novo, \( \hat{y}_t = h_t(x_t) = 1 \). O adversário diz \( y_t = 0 \), o classificador comete erro, é deletada a função \( h_t \) do conjunto consistente interno para o próximo ciclo, mantendo as demais \( \{h_{t+1}, \dots, h_N\} \) por continuarem alinhadas perfeitamente aos zeros pregressos.
+
+Passados \( N-1 \) inputs, o algoritmo errará por falibilidade sistemática e determinista. Como consequência de cada erro foi purgado exatamente um \( h_i \), então efetuados os exatos \( N-1 \) erros, de \( |\mathcal{H}| \), sobrando validada apenas a função modelo do adversário, que é \( h_N \). Exibindo o limitante superior com as escolhas tais que comete em limite \( |\mathcal{H}| - 1 \) erros.
+
+\paragraph{2. O Pior Caso para o algoritmo \textsc{Halving}}
+
+Agora construiremos um pior caso ideal para os critérios binários das divisões do algoritmo. Considere como premissa a existência que a classe preveja contagem que é potência de 2. Assuma que \( \log_2 N = k \), sendo o termo \( k \) exato.
+
+Considere uma área do domínio amostral restrita aos exatos elementos \( \mathcal{X}_{adv} = \{x_1, x_2, \dots, x_k\} \).  
+A classe consistirá hipoteticamente do limite de todas as \( 2^k \) possíveis funções de avaliação binária definidas que interpelem todos esses pontos. Essa totalidade expressa o subespaço com cardinalidade de conjunto \( |\mathcal{H}| = 2^k \).
+
+Inicia um duelo recursivo num total interativo de \( k \) amostragens com a premissa subjacente do \textsc{Halving}.
+Em todo o turno iterante em \( t \) (escala \( 1 \dots k \)), o adversário escolhe entregar um dos elementos faltantes como \( x_t \). O conjunto atual válido daquela rodada de iteração (\( \mathcal{V}_t \)) se configura pelas funções plenamente consistentes que confirmam com o adversário os \( t-1 \) vetores que não foram eliminadas. 
+
+A propriedade desse espaço inicial total de bits dita que, das propostas válidas perante o contexto, metade sempre responderá com predição indicadora em 0 para pontuar o vetor virgem (por ex. a combinação inteira pendente finalizando com final 0, pois nunca viu antes restrição de subespaço binário nestas métricas). Pela simetria do complemento completo, isso se garante sobre prever 1.  
+Portanto: Exatamente \( \frac{|\mathcal{V}_t|}{2} \) das hipóteses predizem 1 em \( x_t \), e assim na mesma proporção o inverso é 0.
+
+O critério explícito no algoritmo de votação de consenso do \textsc{Halving} resultará de empate. Neste exato conflito particular, o que assume como limite ou padrão de rotulação \( \hat{y}_t \) será, por consequência forçada do cenário de jogo, respondida com um antagonismo pela revelação real arbitrária do adversário indicando \( y_t \neq \hat{y}_t \), fazendo o \textsc{Halving} computar sem erro como equivocado, um total descalabro.
+
+Na rotina da depuração consequente pela falsiane preditiva, toda e unicamente aquela metade inteira das candidatas consistentes que apoiaram na deliberação o crente falso são removidas da filtragem de compatibilidade para a nova dimensão posterior \( \mathcal{V}_{t+1} \).
+Essas partições iteradas cortam precisamente no meio (\( |\mathcal{V}_{t+1}| = \frac{|\mathcal{V}_t|}{2} \)).
+Realizada sobre um espaço de dimensão temporal e repetição nos mesmos termos descritos, os testes exaurem durante as suas totalidades de \( k \) seleções singulares induzindo um erro completo do sistema avaliador. Fatorando \( \frac{|\mathcal{V}_1|}{2^k} = \frac{2^k}{2^k} = 1 \) que expurga até o achado de apenas 1 função real e original.   
+Provando assim ao fim que existe caso onde a técnica submete até e exatos \( k = \log_2 |\mathcal{H}| \) penalidades/erros.
+\end{sol}
+
+\end{document}
