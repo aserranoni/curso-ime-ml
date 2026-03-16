@@ -1,0 +1,83 @@
+\documentclass[12pt, a4paper]{article}
+
+\usepackage{packages}
+
+\title{Lista 3 - Fundamentos de Aprendizado Sequencial}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{ex}[HALVING vs SOA]
+\leavevmode
+Mostre um exemplo de classe de hipóteses $\mathcal{H}$ finita tal que, no pior caso, HALVING comete estritamente mais do que $\mathrm{LDim}(\mathcal{H})$ erros.
+\end{ex}
+
+\begin{sol}
+Para demonstrar que o algoritmo HALVING pode cometer estritamente mais erros do que o limite ótimo $\mathrm{LDim}(\mathcal{H})$, construiremos uma classe de hipóteses $\mathcal{H}$ finita tal que $\mathrm{LDim}(\mathcal{H}) = 2$, mas para a qual o HALVING comete no pior caso $M = 3$ erros.
+
+\paragraph{Nota sobre a sugestão da nota de rodapé ($\mathrm{LDim}(\mathcal{H}) = 1$):} É possível demonstrar que é matematicamente inviável que o HALVING cometa $2$ ou mais erros se $\mathrm{LDim}(\mathcal{H}) = 1$. Se a dimensão de Littlestone é 1, qualquer ponto de separação deve induzir pelo menos um subespaço de LDim 0 (tamanho no máximo 1). Para que o HALVING cometa erro de forma consistente ele sempre exige que a minoria do conjunto (a que contém a verdadeira classe) tenha tamanho suficiente para produzir erros nas etapas seguintes, o que implicaria que ambos os ramos das bifurcações contêm múltiplos elementos, resultando diretamente em $\mathrm{LDim}(\mathcal{H}) \ge 2$. Por conta dessa demonstração formal, o menor exemplo íntegro é feito considerando LDim 2 e 3 erros.
+
+\paragraph{Construção do Exemplo com $\mathrm{LDim}(\mathcal{H}) = 2$ e $M=3$:}
+Seja o domínio de instâncias $\mathcal{X} = \{x_1, x_2, \dots, x_{15}\}$. Construiremos $\mathcal{H}$ com 15 hipóteses singulares, $\mathcal{H} = \{h_1, h_2, \dots, h_{15}\}$, dividido em dois grandes grupos por seu valor no ponto $x_1$:
+\begin{itemize}
+    \item $V_1 = \{h_8, h_9, \dots, h_{15}\}$: um conjunto de 8 hipóteses para as quais $h(x_1) = 1$.
+    \item $V_0 = \{h_1, h_2, \dots, h_7\}$: um conjunto de 7 hipóteses para as quais $h(x_1) = 0$.
+\end{itemize}
+
+Para o grupo $V_1$, configuramos avaliações na forma de grafo estrela nos pontos exclusivos $x_8$ a $x_{15}$, enquanto mapeiam para zero nos demais. Cada $h_k \in V_1$ prevê 1 para exatamente um $x_k$ e 0 para as outras instâncias, de modo que qualquer sequência isola a hipótese imediatamente. Logo, $\mathrm{LDim}(V_1) = 1$.
+
+O grupo $V_0$ compõe o traço do pior caso para forçar o HALVING a errar de maneira limpa duas vezes (sem invocar desempates arbitrários). Definiremos subgrupos sobre as avaliações do ponto seguinte $x_2$:
+\begin{itemize}
+    \item $V_{01} = \{h_1, h_2, h_3, h_4\}$ com $h(x_2) = 1$. São isoladas de forma estrela por $x_4, x_5, x_6$, logo limitadas a $\mathrm{LDim}(V_{01}) = 1$.
+    \item $V_{00} = \{h_5, h_6, h_7\}$ com $h(x_2) = 0$. Isoladas respectivamente de forma parecida nos pontos restantes, possuindo também $\mathrm{LDim}(V_{00}) = 1$.
+\end{itemize}
+Essa hierarquia em árvore restrita a $V_0$ tem raiz em $x_2$ separando dois conjutos de profundidade máxima de pulverização que não passam de 1, logo $\mathrm{LDim}(V_0) = 2$.
+
+Avaliando para a classe total $\mathcal{H}$, vemos que o primeiro input divisório $x_1$ bifurca dois subespaços absolutos com limites $\mathrm{LDim}(V_1) = 1$ e $\mathrm{LDim}(V_0) = 2$. Portanto, pela álgebra das árvores a pulverização completa máxima recairá no mais complexo ramo, rendendo $\mathrm{LDim}(\mathcal{H}) = \max(1, 2) = 2$.
+
+\paragraph{Execução do HALVING no pior caso garantido:}
+Assuma que a hipótese verdadeira oculta seja $h_7$. O adversário sequencia revelando assim:
+\begin{enumerate}
+    \item \textbf{Apresenta $x_1$:} Em $\mathcal{H}$, 8 previsões de 1 ($V_1$) e 7 de 0 ($V_0$). O HALVING pela maioria cega prevê 1. No entanto da resposta do ambiente, $h_7(x_1) = 0$. \textbf{Erro 1.} O espaço de versão é dizimado à minoria $V_0$ de tamanho 7.
+    \item \textbf{Apresenta $x_2$:} Em $V_0$, 4 previsões por 1 ($V_{01}$) e 3 para 0 ($V_{00}$). O algoritmo elege por maioria 1. Porém, a veracidade reponta $h_7(x_2) = 0$. \textbf{Erro 2.} Atualiza-se para a fatia menor $V_{00}$ de tamanho 3.
+    \item \textbf{Apresenta $x_3$ (dividindo $V_{00}$ em 2 vs 1):} Sendo as funções internas elaboradas para que $h_5$ e $h_6$ devolvessem 1, e unicamente o alvo $h_7$ devolva 0. HALVING por maioria decide 1. A realidade devolve $h_7(x_3) = 0$. \textbf{Erro 3.} 
+\end{enumerate}
+Enfim o espaço de versão conterá apenas a exatidão singular de $\{h_7\}$. Houveram \textbf{3 erros acumulados}, quantidade que provadamente é superior estrita comparada a sua dimensão limite de $\mathrm{LDim}(\mathcal{H}) = 2$.
+\end{sol}
+
+\begin{ex}[Uma Visão Alternativa do MWU]
+\leavevmode
+Considere uma instância do problema de predição com ajuda de experts com custos $\ell_1, \ell_2, \dots, \ell_T \in [0, 1]^d$ e escolhas do jogador $p_1, \dots, p_T$. Para todo $t \in [T]$, defina o \textit{vetor de regrets} (da rodada $t$) $R_t \in \mathbb{R}^d$ dado por
+\[ R_{t,i} := \sum_{s=1}^t (\ell_s^\top p_s - \ell_{s,i}), \quad \text{para todo } i \in [d], \]
+e $R_0 := 0$. Considere o algoritmo $\mathrm{MIAU}(T, \eta)$ que, na rodada $t \in [T]$, joga $p_t \in \Delta_d$ dado por
+\[ p_{t,i} := \frac{1}{Z_t} \exp(\eta R_{t-1, i}), \quad \text{para todo } i \in [d] \text{ onde } Z_t := \sum_{j=1}^d \exp(\eta R_{t-1, j}). \]
+Mostre que $\mathrm{MIAU}(T, \eta)$ e $\mathrm{MWU}(T, \eta)$ são equivalentes, ou seja, produzem a mesma sequência de escolhas $p_1, \dots, p_T$.
+\end{ex}
+
+\begin{sol}
+Mostraremos a equivalência ao demonstrar que suas equações analíticas que formam a distribuição de probabilidade das matrizes $p_{t,i}$ são perfeitamente idênticas passo a passo.
+
+Para o já clássico Multiplicative Weights Update ($\mathrm{MWU}$), iteramos sob os pesos nominais, sabendo da condição teórica irrestrita inicial de que $w_{1,i} = 1$. O peso mantido de aval para o \textit{expert} $i$ após as ocorrências até $t-1$ resume-se no fator puro dos custos aplicados:
+\[ w_{t,i} = \exp\left(-\eta \sum_{s=1}^{t-1} \ell_{s,i}\right). \]
+Tal que, assim, a sua probabilidade extraída pela razão normalizadora das opções se traduz como:
+\[ p_{t,i}^{\mathrm{MWU}} = \frac{w_{t,i}}{\sum_{j=1}^d w_{t,j}} = \frac{\exp\left(-\eta \sum_{s=1}^{t-1} \ell_{s,i}\right)}{\sum_{j=1}^d \exp\left(-\eta \sum_{s=1}^{t-1} \ell_{s,j}\right)}. \]
+
+Por outra lente, explora-se a manipulação de termo acumulado de $R_{t-1, i}$ da formulação do $\mathrm{MIAU}$:
+\[ R_{t-1, i} = \sum_{s=1}^{t-1} (\ell_s^\top p_s - \ell_{s,i}) = \left( \sum_{s=1}^{t-1} \ell_s^\top p_s \right) - \left( \sum_{s=1}^{t-1} \ell_{s,i} \right). \]
+A indicação das frações atuantes sugeridas por este algoritmo se dá inicialmente por:
+\[ p_{t,i}^{\mathrm{MIAU}} = \frac{\exp(\eta R_{t-1, i})}{\sum_{j=1}^d \exp(\eta R_{t-1, j})}. \]
+Podemos substituir algebricamente a identidade da subtração de somas no expoente e separá-la no produto particular interno do termo gerado na iterada do numerador:
+\[ \exp(\eta R_{t-1, i}) = \exp\left( \eta \sum_{s=1}^{t-1} \ell_s^\top p_s - \eta \sum_{s=1}^{t-1} \ell_{s,i} \right) = \exp\left( \eta \sum_{s=1}^{t-1} \ell_s^\top p_s \right) \cdot \exp\left( -\eta \sum_{s=1}^{t-1} \ell_{s,i} \right). \]
+Observe agora a evidência de que a grandeza parcial $\exp\left( \eta \sum_{s=1}^{t-1} \ell_s^\top p_s \right)$ é inerentemente genérica e sem dependência referencial ao índice de iterada analítica $i$ dos experts. Seja tal parcela invariante constante $C_t = \exp\left( \eta \sum_{s=1}^{t-1} \ell_s^\top p_s \right)$. O replacer no formato de fração será escrito assim na normalizada:
+\[ p_{t,i}^{\mathrm{MIAU}} = \frac{C_t \cdot \exp\left( -\eta \sum_{s=1}^{t-1} \ell_{s,i} \right)}{\sum_{j=1}^d \left( C_t \cdot \exp\left( -\eta \sum_{s=1}^{t-1} \ell_{s,j} \right) \right)}. \]
+Frente ao fato que este avaliador $C_t$ será estritamente positivo sob todo o cenário (a imagem exponencial recusa zeros), e sendo um multiplicador homogêneo e partilhado transversalmente entre toda as componentes presentes no limite da somatória divisória, é possível destrinchá-lo abertamente do interior e efetuar seu cancelamento sumário tanto em cima quanto do fundo divisor da probabilidade combinada:
+\[ p_{t,i}^{\mathrm{MIAU}} = \frac{C_t \cdot \exp\left( -\eta \sum_{s=1}^{t-1} \ell_{s,i} \right)}{C_t \sum_{j=1}^d \exp\left( -\eta \sum_{s=1}^{t-1} \ell_{s,j} \right)} = \frac{\exp\left( -\eta \sum_{s=1}^{t-1} \ell_{s,i} \right)}{\sum_{j=1}^d \exp\left( -\eta \sum_{s=1}^{t-1} \ell_{s,j} \right)}. \]
+A decomposição exata atinge em total colapso e rigor de limites uma coincidência semântica e paramétrica imperativa e exata perante à originalidade $p_{t,i}^{\mathrm{MWU}}$. 
+
+Tendo verificado a base ($R_0 = 0 \implies p_{1,i} = 1/d$) pelo repouso de ambos nos mesmos pesos unitários, a lógica garante equivalência recursiva sem escapes que $p_t^{\mathrm{MIAU}} = p_t^{\mathrm{MWU}}$ para toda a fase e duração das iterações $t \in [T]$. Provou-se sem lacunas a identidade e absoluta equivalência dos referidos.
+\end{sol}
+
+\end{document}
