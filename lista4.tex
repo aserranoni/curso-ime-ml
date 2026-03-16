@@ -1,0 +1,142 @@
+\documentclass[12pt, a4paper]{article}
+
+\usepackage{packages}
+
+\title{Lista 4 - Fundamentos de Aprendizado Sequencial}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{ex}
+\leavevmode
+Sejam $w_1, \dots, w_{T+1} \in \mathbb{R}^d$ dados por $\mathrm{MWU}(\eta, T)$. Considere o potencial
+\[ \Phi_t := \log \left( \sum_{i=1}^d w_{t,i} \right), \quad \text{para todo } t \in [T+1]. \]
+
+Mostre que, para qualquer $E \subseteq [d]$, temos que
+\[ \Phi_{T+1} \ge \ln(|E|) - \eta \max_{i \in E} \sum_{t=1}^T \ell_{t,i}. \]
+
+Como consequência, mostre que\footnote{Fique à vontade para usar como caixa preta a cota superior em $\Phi_{t+1} - \Phi_t$ para qualquer $\eta > 0$ vista em aula.}
+\[ \sum_{t=1}^T \ell_t^\top p_t - \max_{i \in E} \sum_{t=1}^T \ell_t(i) \le \frac{\ln(d/|E|)}{\eta} + \frac{\eta T}{2}. \]
+\end{ex}
+
+\begin{sol}
+\leavevmode
+\paragraph{Parte 1: O limite inferior do potencial no turno $T+1$}
+
+Pelas regras de atualização do algoritmo Multiplicative Weights Update (MWU), sabemos que os pesos para cada especialista $i \in [d]$ na rodada $t+1$ são dados iterativamente como uma função exponencial de seus custos acumulados. Como o peso inicial não tem influência contanto que seja estritamente positivo e generalizado sob a classe $\Delta_d$ original da análise, admitindo a escala de $w_{1,i} = 1$, temos para a fase final em um \textit{expert} arbitrário:
+\[ w_{T+1,i} = \exp\left(-\eta \sum_{t=1}^T \ell_{t,i}\right). \]
+
+O potencial final $\Phi_{T+1}$ é definido por (assumindo a notação padrão em contexto acadêmico de que $\log$, salvo base explícita, recairá como logaritmo natural $\ln$):
+\[ \Phi_{T+1} = \ln \left( \sum_{i=1}^d w_{T+1,i} \right). \]
+
+Como todos os pesos de distribuição são estritamente positivos (visto que a função exponencial real tem sua imagem toda contida no intervalo aberto $\mathbb{R}_{>0}$), podemos tomar o subconjunto arbitrário de \textit{experts} $E \subseteq [d]$. Ao restringir a soma do interior do logaritmo com varredura na totalidade iterada em $[d]$ apenas aos sub-elementos de $E$, obtemos evidentemente estritamente menos (ou igual no caso unitário/trivial) em quantidade cumulativa, já que ablatamos pesos não-negativos:
+\[ \sum_{i=1}^d w_{T+1,i} \ge \sum_{i \in E} w_{T+1,i}. \]
+
+Aplicando a monotonicidade estrita ascendente da função real logaritmo $\ln$, preservamos a desigualdade aos argumentos:
+\[ \Phi_{T+1} \ge \ln \left( \sum_{i \in E} w_{T+1,i} \right) = \ln \left( \sum_{i \in E} \exp\left(-\eta \sum_{t=1}^T \ell_{t,i}\right) \right). \]
+
+Considere momentaneamente a convenção de que o termo presente no interior do somatório de expoentes $L_i = \sum_{t=1}^T \ell_{t,i}$ engloba as totalidades relativas à função custo absoluto para a opção e época fixa referente ao \textit{expert} $i$. É uma consequência básica das regras de ordenação que, para todo indivíduo isolado pertencente ao subgrupo limite superior no conjunto, um elemento amostrado arbitrariamente será menor ou no máximo igual ao elemento de máxima grandeza na restrição limitante; por conseguinte, sua transformação refletida e com sinal trocado obedecerá reversamente à limitação inferior referencial:
+\[ - L_i \ge - \max_{j \in E} L_j \quad \forall i \in E. \]
+
+Levando à base nativa unitária $e$ via preenchimento de monotonicidade correspondente, e pondo em evidência o limite superior restritivo da indexação com respeito a variação interna indexante perante o argumento $i$:
+\[ \sum_{i \in E} \exp(-\eta L_i) \ge \sum_{i \in E} \exp\left(-\eta \max_{j \in E} L_j\right) = |E| \exp\left(-\eta \max_{j \in E} \sum_{t=1}^T \ell_{t,j}\right). \]
+
+Voltamos diretamente e alocamos construtivamente esse limitante sub-restritivo no interior paramétrico inicial delimitado pelo potencial final:
+\[ \Phi_{T+1} \ge \ln \left( |E| \exp\left(-\eta \max_{j \in E} \sum_{t=1}^T \ell_{t,j}\right) \right). \]
+
+Usando sistematicamente a fragmentação elementar de produtos nas regras de separação intrínseca dos logaritmos para a base e suas derivadas fundamentais unicamente equivalentes e exponenciais $\ln(A \cdot B) = \ln(A) + \ln(B)$ e $\ln(e^x) = x$, chegamos então a nossa prova e passo trivial de equivalência exigida:
+\[ \Phi_{T+1} \ge \ln(|E|) - \eta \max_{i \in E} \sum_{t=1}^T \ell_{t,i}. \]
+
+\paragraph{Parte 2: Limite generalizado de \textit{Regret}}
+
+Para utilizar as cotas limítrofes da queda na evolução estocástica do $\Phi_{t+1}$ sob as iterações de peso ponderadas, basear-nos-emos no Lema de Hoeffding emprestado da formalidade combinatória e assumido sem demonstrações por instrução (no limite das restrições nativas e intervalos assumidos localmente):
+\[ \Phi_{t+1} - \Phi_t \le -\eta \ell_t^\top p_t + \frac{\eta^2}{2}. \]
+
+Somando-se sucessivamente a sequência iterável ao método de diferenças e televisando a série global telescópica perante os resíduos de aproximações e parcelas geradas pelas avaliações passadas de horizonte a horizonte fixado de tempo decorrido uniformemente em seu decurso $[1, T+1]$:
+\[ \Phi_{T+1} - \Phi_1 = \sum_{t=1}^T (\Phi_{t+1} - \Phi_t) \le -\eta \sum_{t=1}^T \ell_t^\top p_t + \sum_{t=1}^T \frac{\eta^2}{2} = -\eta \sum_{t=1}^T \ell_t^\top p_t + \frac{\eta^2 T}{2}. \]
+
+Avalie que perante $t=1$, a condição natural de $w_{1,i} = 1$ aplica-se exaustivamente para todo $i$. Dessa forma o total original nos traz $\Phi_1 = \ln\left( \sum_{i=1}^d 1 \right) = \ln(d)$. Agrupando a avaliação inicial da referência global e transitando na substituição formulada para o termo independente:
+\[ \Phi_{T+1} \le \ln(d) - \eta \sum_{t=1}^T \ell_t^\top p_t + \frac{\eta^2 T}{2}. \]
+
+No instante possuímos dois delimitadores extremos que isolam a quantia e grandeza final calculada do potencial do limite restritivo iterante. As engrenagens conjuntas sublinhadas na Parte 1 formam o piso do limite temporal generalizado, ao que esta análise de somatórias e incrementos fornece a tolerância contínua ou limite exato temporal das estimativas no teto condicional. Compondo-as numa só formalização direta unida e contígua por trânsito desigual na amarra do intermediador total de potências do $\Phi_{T+1}$:
+\[ \ln(|E|) - \eta \max_{i \in E} \sum_{t=1}^T \ell_{t,i} \le \Phi_{T+1} \le \ln(d) - \eta \sum_{t=1}^T \ell_t^\top p_t + \frac{\eta^2 T}{2}. \]
+
+Excedendo e dispensando as etapas e limites transicionais da premissa base avaliada, fixam-se isoladamente na conexão comparativa os termos extremos definidores baseados em logaritmos do teto local e do teto de limite inferior em peso restrito dos \textit{experts}:
+\[ \ln(|E|) - \eta \max_{i \in E} \sum_{t=1}^T \ell_{t,i} \le \ln(d) - \eta \sum_{t=1}^T \ell_t^\top p_t + \frac{\eta^2 T}{2}. \]
+
+Trivialmente ajustando a organização espacial e efetuando a soma transicional trocando os eixos de polaridade da diferença das partes e deslocando a quantidade negativa analítica subjacente que depende puramente das funções ponderadas transpostas da média avaliada $\ell_t^\top p_t$:
+\[ \eta \sum_{t=1}^T \ell_t^\top p_t - \eta \max_{i \in E} \sum_{t=1}^T \ell_{t,i} \le \ln(d) - \ln(|E|) + \frac{\eta^2 T}{2}. \]
+
+E aplicando finalmente nas definições da subtração interna fundamental dos logaritmos estritos a de que $\ln(A) - \ln(B) = \ln(A/B)$, prosseguimos na compactação das grandezas de dimensionalidade e concluindo ao extrair e efetuar a divisão conjunta em frações uníssonas globais do coeficiente generalizado que atua sob os somatórios que é unicamente assumido da restrição não-nula e que não viola desigualdades diretas pela natureza dos passos do gradiente em descida, sabendo unicamente da normal que reza $\eta > 0$:
+\[ \sum_{t=1}^T \ell_t^\top p_t - \max_{i \in E} \sum_{t=1}^T \ell_{t,i} \le \frac{\ln(d/|E|)}{\eta} + \frac{\eta T}{2}. \]
+Demonstração completada.
+\end{sol}
+
+\begin{ex}[(Exercício 10.7.3 de {[}SSBD{]})]
+\leavevmode
+Seja $h_t$ e $p_{t+1} \in \Delta_m$ uma hipótese e pesos sob um conjunto de treino $S$ dados por AdaBoost para algum $t \ge 0$. Mostre que
+\[ L_{p_{t+1}}(h_t) = \sum_{i=1}^m p_{t+1}(i) \mathbf{1}[ h_t(x_i) = y_i ] = \frac{1}{2}. \]
+\end{ex}
+
+\begin{sol}
+Na rotina formal clássica do algoritmo de classificação ensemble de Freund e Schapire, a métrica fundamental de desempenho avaliada do classificador iterativo $h_t: \mathcal{X} \to \{-1, +1\}$ recai sob uma medida em relação a densidade de distribuição estocástica $p_t$. Decompondo a regra binária de decisão, a taxa de erro ponderada na identificação com o real rótulo da amostragem em veracidade perante a classe $y_i \in \{-1, +1\}$ é parametrizada metodologicamente e iterável isolada neste método como $\epsilon_t$:
+\[ \epsilon_t = \sum_{i : h_t(x_i) \neq y_i} p_t(i). \]
+
+Por corolário trivial direto em complementariedade restrita a distribuições que garantem massa 1 à densidade unitária $\sum_{i=1}^m p_t(i) = 1$, a exatidão associada da eficiência base é seu complemento simétrico reverso:
+\[ \sum_{i : h_t(x_i) = y_i} p_t(i) = 1 - \epsilon_t. \]
+
+O coeficiente de ponderação limitante estático temporal configurado pelo iterável estipula e extrai a capacidade do sucesso das regras avaliadas em:
+\[ \alpha_t = \frac{1}{2} \ln \left( \frac{1 - \epsilon_t}{\epsilon_t} \right). \]
+
+Com intermédio base nesta limitação da margem estochástica, modula-se na progressão transicional e readequação estrita global para modelar os agrupamentos $p_{t+1}$ sob penalizações num fator logístico e retro-operante que é avariado conforme o alinhamento das decisões e atende estritamente nas distribuições proporcionais relativas do modelo previsor base em $h_t$:
+\[ p_{t+1}(i) = \frac{p_t(i) \exp(-\alpha_t y_i h_t(x_i))}{Z_t}, \]
+Onde $Z_t$ atua num escopo global independente de variância em $i$ da conformidade das distribuições e somatórias, assegurando rigor e integridade para normalização à somatória de probabilidades $1$:
+\begin{align*}
+Z_t &= \sum_{i=1}^m p_t(i) \exp(-\alpha_t y_i h_t(x_i)) \\
+&= \sum_{i : h_t(x_i) = y_i} p_t(i) \exp(-\alpha_t) + \sum_{i : h_t(x_i) \neq y_i} p_t(i) \exp(\alpha_t).
+\end{align*}
+
+(Isso ocorre dado que na precisão do acerto local e conformidade absoluta $h_t(x_i) = y_i$ os escalares comutam no expoente em $-1 \cdot -1 = +1 \cdot +1 = 1 \implies \exp(-\alpha_t \cdot 1) = \exp(-\alpha_t)$, em simetria de espelho exata quando a falha comuta os resultados de previsões e de rotulagens distintas em produtos binários antiparalelos negativos como $y_i h_t(x_i) = -1$).
+Utilizando essa abstração, onde o fator uniforme do termo constante exponencial extrai-se em exclusividade independente à somatória fracionadora:
+\[ Z_t = \exp(-\alpha_t) \left(\sum_{i : h_t(x_i) = y_i} p_t(i)\right) + \exp(\alpha_t) \left(\sum_{i : h_t(x_i) \neq y_i} p_t(i)\right). \]
+\[ Z_t = \exp(-\alpha_t) (1 - \epsilon_t) + \exp(\alpha_t) (\epsilon_t). \]
+
+Vamos calcular separadamente os blocos modificadores do fator e expurgar explicitamente a propriedade simétrica imposta usando as alocações das potências isoladas em logaritmos naturais da variável paramétrica $\alpha_t$:
+\[ \exp(-\alpha_t) = \exp\left(-\frac{1}{2} \ln \left( \frac{1 - \epsilon_t}{\epsilon_t} \right)\right)  = \left( \frac{1 - \epsilon_t}{\epsilon_t} \right)^{-1/2} = \sqrt{\frac{\epsilon_t}{1 - \epsilon_t}}, \]
+\[ \exp(\alpha_t) = \exp\left(\frac{1}{2} \ln \left( \frac{1 - \epsilon_t}{\epsilon_t} \right)\right) = \left( \frac{1 - \epsilon_t}{\epsilon_t} \right)^{1/2} = \sqrt{\frac{1 - \epsilon_t}{\epsilon_t}}. \]
+
+Injetando e mesclando estas abstrações fracionárias nas variáveis independentes e subseqüentes calculando a normalização elementar exigida do escalonamento de expoentes:
+\begin{align*}
+Z_t &= \sqrt{\frac{\epsilon_t}{1 - \epsilon_t}} \cdot (1 - \epsilon_t) + \sqrt{\frac{1 - \epsilon_t}{\epsilon_t}} \cdot (\epsilon_t) \\
+&= \sqrt{\epsilon_t} \sqrt{1 - \epsilon_t} \cdot \frac{\sqrt{1 - \epsilon_t}}{\sqrt{1 - \epsilon_t}} + \sqrt{1 - \epsilon_t} \sqrt{\epsilon_t} \cdot \frac{\sqrt{\epsilon_t}}{\sqrt{\epsilon_t}} \\
+&= \sqrt{\epsilon_t (1 - \epsilon_t)} + \sqrt{\epsilon_t (1 - \epsilon_t)} \\
+&= 2 \sqrt{\epsilon_t (1 - \epsilon_t)}.
+\end{align*}
+
+A métrica ponderadora requerida pelo exercício é baseada unicamente no fragmento dos limitantes perfeitamente classificados sob as rotulações ajustadas pela norma transicional integral com a sua margem estochástica estrávica $h_t(x_i) = y_i$, isto é manifestamente e isolado no fator de acertos:
+\[ L_{p_{t+1}}(h_t) = \sum_{i=1}^m p_{t+1}(i) \mathbf{1}[ h_t(x_i) = y_i ]. \]
+
+Alocamos a formalidade analítica e distribuímos as regras limitantes de normalização para essa densidade pontual dos elementos exatos ($h_t(x_i) = y_i \implies y_i h_t(x_i) = 1$):
+\begin{align*}
+L_{p_{t+1}}(h_t) &= \sum_{i : h_t(x_i) = y_i} \frac{p_t(i) \exp(-\alpha_t \cdot 1)}{Z_t} \\
+&= \frac{\exp(-\alpha_t)}{Z_t} \sum_{i : h_t(x_i) = y_i} p_t(i) \\
+&= \frac{\exp(-\alpha_t)}{Z_t} (1 - \epsilon_t).
+\end{align*}
+
+Tendo já percorrido por substituições elementares o resultado simbiótico total das grandezas estáticas, faremos o plug-in da raiz purificada das extrações do exponencial superior e combinamos na margem exata o total calculador do seu denominador:
+\begin{align*}
+L_{p_{t+1}}(h_t) &= \frac{ \sqrt{\frac{\epsilon_t}{1 - \epsilon_t}} (1 - \epsilon_t)}{ 2 \sqrt{\epsilon_t (1 - \epsilon_t)} } \\
+&= \frac{ \frac{\sqrt{\epsilon_t}}{\sqrt{1 - \epsilon_t}} \cdot (1 - \epsilon_t) }{ 2 \sqrt{\epsilon_t (1 - \epsilon_t)} } \\
+&= \frac{ \sqrt{\epsilon_t} \sqrt{1 - \epsilon_t} }{ 2 \sqrt{\epsilon_t} \sqrt{1 - \epsilon_t} }.
+\end{align*}
+
+As variáveis combinadas resultaram num perfeito encaixe matemático sob todos os redutos, de forma irrefutável demonstrando-se em:
+\[ L_{p_{t+1}}(h_t) = \frac{1}{2}. \]
+
+Fato perfeitamente demonstrado e equacionado rigorosamente em suas fundações algébricas da iteratividade. Esse princípio reflete e comprova formalmente a intuição conceitual da lógica de atuação fundamental inerente no sub-estágio da classificação AdaBoost: iterativamente elege-se especificamente por mineração algorítmica a quantia da magnitude ótima em passo modular compensatório de peso $\alpha_t$, exigindo rigorosamente de seu dimensionador interno para o turno limítrofe recém escalonado subseqüente na geração de distribuições para amostras ponderadas futuras $t+1$, que o desempenho discriminatório associado ao defasado modelo previsor obsoleto $h_t$ retorne uma predição sem garantia superior algorítmica a de uma moeda perfeita e honesta jogada ao alto de exatos $1/2$, expurgando sob forçada neutralização todo desvio paramétrico residual deste elemento na capacidade classificadora unificadora para os \textit{experts} ainda engajáveis, forçando novos aprendizes sucessores a priorizar em estocástica exclusiva a exploração exata das instâncias imprecisas antes não contidas sob garantias.
+\end{sol}
+
+\end{document}
